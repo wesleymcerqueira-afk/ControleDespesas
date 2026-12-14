@@ -2,10 +2,17 @@ package com.wesley.controledespesas.validator;
 
 import com.wesley.controledespesas.exception.DespesaInvalidaException;
 import com.wesley.controledespesas.model.Despesa;
+
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Classe responsável por validar os dados de entrada e executar regras de negócio das despesas.
+ *
+ * @author Wesley Moreira Cerqueira - Turma 101662 - NOITE
+ * @version 1.1
  */
 public class DespesaValidator {
 
@@ -13,7 +20,7 @@ public class DespesaValidator {
      * Valida todos os campos obrigatórios de uma despesa antes da persistência.
      *
      * @param despesa Objeto contendo descrição, valor, categoria e data.
-     * @throws DespesaInvalidaException Caso algum campo seja nulo, vazio, negativo ou fora do formato esperado.
+     * @throws DespesaInvalidaException Caso algum campo seja nulo, vazio, negativo ou possua data inválida.
      */
     public void validar(Despesa despesa) throws DespesaInvalidaException {
         if (despesa == null) {
@@ -32,8 +39,29 @@ public class DespesaValidator {
             throw new DespesaInvalidaException("Selecione uma categoria válida.");
         }
 
-        if (despesa.getData() == null || !despesa.getData().matches("\\d{2}/\\d{2}/\\d{4}")) {
-            throw new DespesaInvalidaException("A data deve estar no formato DD/MM/AAAA.");
+        if (!isDataValida(despesa.getData())) {
+            throw new DespesaInvalidaException("Data inválida. Informe uma data real no formato DD/MM/AAAA.");
+        }
+    }
+
+    /**
+     * Verifica se a data informada segue o padrão DD/MM/AAAA e existe no calendário.
+     * Rejeita datas fictícias como 99/99/9999 ou 30/02/2026.
+     *
+     * @param dataTexto String contendo a data a ser verificada.
+     * @return true se a data for válida e real; false caso contrário.
+     */
+    public boolean isDataValida(String dataTexto) {
+        if (dataTexto == null || !dataTexto.matches("\\d{2}/\\d{2}/\\d{4}")) {
+            return false;
+        }
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
+        sdf.setLenient(false);
+        try {
+            sdf.parse(dataTexto);
+            return true;
+        } catch (ParseException e) {
+            return false;
         }
     }
 
