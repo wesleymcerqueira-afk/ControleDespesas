@@ -1,14 +1,10 @@
 # Controle de Despesas (Finança // Minimal)
 
-# Controle de Despesas (Finança // Minimal)
-
 * **Aluno:** Wesley Moreira Cerqueira
 * **Turma:** [G101662]
 
 
 Aplicativo Android nativo desenvolvido em **Java** com arquitetura em camadas, persistência local via **SQLite** e interface minimalista monocromática...
-
-Aplicativo Android nativo desenvolvido em **Java** com arquitetura em camadas, persistência local via **SQLite** e interface minimalista monocromática (Preto, Branco e Grafite) baseada nos componentes **Material Design**.
 
 ---
 
@@ -21,11 +17,11 @@ O código-fonte está organizado no pacote `com.wesley.controledespesas` seguind
 * **`validator/DespesaValidator.java`**: Camada de regras de negócio responsável pela validação de entradas, soma de totais, classificação de despesas essenciais e verificação de teto mensal.
 * **`dao/DatabaseHelper.java` & `dao/DespesaDao.java`**: Camada de persistência SQLite utilizando `SQLiteOpenHelper`, `ContentValues` e consultas parametrizadas (`?`) para prevenção contra SQL Injection.
 * **`ui/`**: Camada de apresentação composta por 5 *Activities* e 1 *RecyclerView Adapter*:
-    1. `SplashActivity`: Tela de apresentação inicial e acesso ao painel.
-    2. `MainActivity`: Painel principal com totalizador dinâmico, busca em tempo real, abas de filtro (`Todas`, `Essenciais`, `Lazer & Outros`) via `TabLayout` e listagem via `RecyclerView`.
-    3. `FormularioDespesaActivity`: Cadastro e edição de despesas com validação de campos.
-    4. `DetalhesDespesaActivity`: Visualização detalhada de um registro buscado por `ID` com ações de edição e exclusão confirmada.
-    5. `ResumoCategoriasActivity`: Consolidação de gastos por categoria e monitoramento de meta mensal persistida via `SharedPreferences`.
+   1. `SplashActivity`: Tela de apresentação inicial e acesso ao painel.
+   2. `MainActivity`: Painel principal com totalizador dinâmico, busca em tempo real, abas de filtro (`Todas`, `Essenciais`, `Lazer & Outros`) via `TabLayout` e listagem via `RecyclerView`.
+   3. `FormularioDespesaActivity`: Cadastro e edição de despesas com validação de campos.
+   4. `DetalhesDespesaActivity`: Visualização detalhada de um registro buscado por `ID` com ações de edição e exclusão confirmada.
+   5. `ResumoCategoriasActivity`: Consolidação de gastos por categoria e monitoramento de meta mensal persistida via `SharedPreferences`.
 
 ---
 
@@ -60,3 +56,9 @@ A suíte automatizada localizada em `app/src/test/java/com/wesley/controledespes
 * **Sintoma observado:** Ao digitar valores decimais utilizando vírgula como separador (ex.: `120,50`) no formulário de cadastro e edição (`FormularioDespesaActivity`), o aplicativo rejeitava a entrada ou lançava `NumberFormatException` durante a conversão via `Double.parseDouble()`.
 * **Diagnóstico com o Debugger:** Foi inserido um *breakpoint* no método `salvarDespesa()` da classe `FormularioDespesaActivity`. Ao inspecionar a variável `valorTexto` na aba *Variables* do Android Studio durante a execução passo a passo (*Step Over*), constatou-se que o teclado numérico em português enviava a string `"120,50"`, incompatível com o formato padrão ponto flutuante do Java.
 * **Correção aplicada:** Normalização da entrada textual antes do *parsing* numérico (`etValor.getText().toString().replace(",", ".")`), garantindo compatibilidade tanto com ponto quanto com vírgula sem perda de precisão.
+
+## Como Executar o Projeto
+
+## 5. Clone este repositório para a sua máquina local:
+   ```bash
+   git clone [https://github.com/wesleymcerqueira-afk/ControleDespesas.git](https://github.com/wesleymcerqueira-afk/ControleDespesas.git)
