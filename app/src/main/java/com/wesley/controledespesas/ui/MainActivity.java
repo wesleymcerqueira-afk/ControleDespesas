@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Tela principal contendo o resumo financeiro, busca, abas de filtro e lista de despesas (RF03, RF06).
+ * Tela principal contendo o resumo financeiro, busca por descrição ou ID, abas de filtro e lista de despesas (RF03, RF04, RF06, RF08).
  */
 public class MainActivity extends AppCompatActivity implements DespesaAdapter.OnDespesaActionListener {
 
@@ -114,8 +114,25 @@ public class MainActivity extends AppCompatActivity implements DespesaAdapter.On
     }
 
     private void atualizarTela() {
-        String termoBusca = etBusca.getText().toString();
-        List<Despesa> todas = despesaDao.listar(termoBusca);
+        String termoBusca = etBusca.getText().toString().trim();
+        List<Despesa> todas = new ArrayList<>();
+
+        // Verifica se a busca é numérica (ex: "1", "12" ou "#1") para pesquisar direto pelo ID no banco
+        String termoLimpo = termoBusca.startsWith("#") ? termoBusca.substring(1).trim() : termoBusca;
+        if (!termoLimpo.isEmpty() && termoLimpo.matches("\\d+")) {
+            try {
+                int idBuscado = Integer.parseInt(termoLimpo);
+                Despesa encontrada = despesaDao.buscarPorId(idBuscado);
+                if (encontrada != null) {
+                    todas.add(encontrada);
+                }
+            } catch (NumberFormatException ignored) {
+                // Caso o número ultrapasse o limite de Integer, retorna lista vazia sem travar
+            }
+        } else {
+            todas = despesaDao.listar(termoBusca);
+        }
+
         List<Despesa> filtradas = new ArrayList<>();
 
         for (Despesa d : todas) {
