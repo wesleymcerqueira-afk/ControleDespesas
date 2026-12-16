@@ -13,7 +13,7 @@
         android:background="@drawable/bg_card_minimal"
         android:paddingHorizontal="16dp"
         android:paddingVertical="8dp"
-        android:text="FINANÇA // MINIMAL"
+        android:text="FINANÇA PESSOAL"
         android:textColor="@color/preto_absoluto"
         android:textSize="12sp"
         android:textStyle="bold" />
