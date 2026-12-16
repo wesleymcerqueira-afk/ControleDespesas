@@ -68,4 +68,18 @@ public class DespesaValidatorTest {
         assertTrue(validator.verificarMetaEstourada(1500.01, 1500.00));
         assertFalse(validator.verificarMetaEstourada(1500.00, 1500.00));
     }
+    @Test
+    public void deveFiltrarDespesasPorMesEAnoCorretamente() {
+        List<Despesa> lista = new ArrayList<>();
+        lista.add(new Despesa(1, "Aluguel", 1200.0, "Moradia", "05/11/2026"));
+        lista.add(new Despesa(2, "Mercado", 450.0, "Alimentação", "15/12/2026"));
+        lista.add(new Despesa(3, "Internet", 120.0, "Moradia", "20/12/2026"));
+
+        List<Despesa> dezembro = validator.filtrarPorMesAno(lista, "12/2026");
+        assertEquals(2, dezembro.size());
+        assertEquals("Mercado", dezembro.get(0).getDescricao());
+
+        List<Despesa> todas = validator.filtrarPorMesAno(lista, "TODOS");
+        assertEquals(3, todas.size());
+    }
 }
