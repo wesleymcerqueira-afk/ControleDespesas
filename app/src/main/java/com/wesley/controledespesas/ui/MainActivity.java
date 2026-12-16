@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Tela principal contendo o resumo financeiro, busca por descrição ou ID, abas de filtro e lista de despesas (RF03, RF04, RF06, RF08).
+ * Tela principal contendo o resumo financeiro, filtro mensal, busca por descrição ou ID, abas de filtro e lista de despesas (RF03, RF04, RF06, RF08).
  */
 public class MainActivity extends AppCompatActivity implements DespesaAdapter.OnDespesaActionListener {
 
@@ -40,6 +40,7 @@ public class MainActivity extends AppCompatActivity implements DespesaAdapter.On
     private TabLayout tabLayoutCategorias;
 
     private int abaSelecionada = 0; // 0 = Todas, 1 = Essenciais, 2 = Lazer & Outros
+    private String mesAnoSelecionado = "TODOS";
     private final NumberFormat moedaFormat = NumberFormat.getCurrencyInstance(new Locale("pt", "BR"));
 
     @Override
@@ -68,6 +69,9 @@ public class MainActivity extends AppCompatActivity implements DespesaAdapter.On
         fabNovaDespesa.setOnClickListener(v ->
                 startActivity(new Intent(MainActivity.this, FormularioDespesaActivity.class)));
 
+        // Ao tocar no título do total ("TOTAL GERAL ▾"), abre o seletor de mês/ano
+        tvLabelTotal.setOnClickListener(v -> abrirSeletorMes());
+
         configurarAbas();
         configurarBusca();
     }
@@ -76,6 +80,36 @@ public class MainActivity extends AppCompatActivity implements DespesaAdapter.On
     protected void onResume() {
         super.onResume();
         atualizarTela();
+    }
+
+    private void abrirSeletorMes() {
+        List<Despesa> todasNoBanco = despesaDao.listar("");
+        List<String> opcoes = new ArrayList<>();
+        opcoes.add("TODOS");
+
+        for (Despesa d : todasNoBanco) {
+            String data = d.getData(); // Formato esperado: DD/MM/AAAA
+            if (data != null && data.length() == 10) {
+                String mesAno = data.substring(3); // Extrai "MM/AAAA"
+                if (!opcoes.contains(mesAno)) {
+                    opcoes.add(mesAno);
+                }
+            }
+        }
+
+        String[] itensExibicao = new String[opcoes.size()];
+        itensExibicao[0] = "Todos os meses (Histórico completo)";
+        for (int i = 1; i < opcoes.size(); i++) {
+            itensExibicao[i] = "Mês " + opcoes.get(i);
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("Filtrar Período")
+                .setItems(itensExibicao, (dialog, which) -> {
+                    mesAnoSelecionado = opcoes.get(which);
+                    atualizarTela();
+                })
+                .show();
     }
 
     private void configurarAbas() {
@@ -133,8 +167,10 @@ public class MainActivity extends AppCompatActivity implements DespesaAdapter.On
             todas = despesaDao.listar(termoBusca);
         }
 
-        List<Despesa> filtradas = new ArrayList<>();
+        // Aplica o filtro de mês/ano selecionado
+        todas = validator.filtrarPorMesAno(todas, mesAnoSelecionado);
 
+        List<Despesa> filtradas = new ArrayList<>();
         for (Despesa d : todas) {
             boolean isEssencial = validator.isCategoriaEssencial(d.getCategoria());
             if (abaSelecionada == 0) {
@@ -151,12 +187,15 @@ public class MainActivity extends AppCompatActivity implements DespesaAdapter.On
         double total = validator.calcularTotal(filtradas);
         tvValorTotal.setText(moedaFormat.format(total));
 
+        todas = validator.filtrarPorMesAno(todas, mesAnoSelecionado);
+
+        String sufixoPeriodo = mesAnoSelecionado.equals("TODOS") ? "" : " (" + mesAnoSelecionado + ")";
         if (abaSelecionada == 0) {
-            tvLabelTotal.setText("TOTAL GERAL");
+            tvLabelTotal.setText("TOTAL GERAL" + sufixoPeriodo + " ▾");
         } else if (abaSelecionada == 1) {
-            tvLabelTotal.setText("TOTAL ESSENCIAIS");
+            tvLabelTotal.setText("TOTAL ESSENCIAIS" + sufixoPeriodo + " ▾");
         } else {
-            tvLabelTotal.setText("TOTAL LAZER & OUTROS");
+            tvLabelTotal.setText("TOTAL LAZER & OUTROS" + sufixoPeriodo + " ▾");
         }
     }
 

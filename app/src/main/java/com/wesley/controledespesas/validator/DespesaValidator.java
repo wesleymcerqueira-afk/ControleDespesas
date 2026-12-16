@@ -5,6 +5,7 @@ import com.wesley.controledespesas.model.Despesa;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -12,7 +13,7 @@ import java.util.Locale;
  * Classe responsável por validar os dados de entrada e executar regras de negócio das despesas.
  *
  * @author Wesley Moreira Cerqueira - Turma 101662 - NOITE
- * @version 1.1
+ * @version 1.2
  */
 public class DespesaValidator {
 
@@ -109,5 +110,32 @@ public class DespesaValidator {
             return false;
         }
         return totalGasto > metaMensal;
+    }
+
+    /**
+     * Filtra uma lista de despesas pelo mês e ano no formato "MM/AAAA" (ex.: "12/2026").
+     * Caso o filtro seja nulo, vazio ou "TODOS", retorna todas as despesas da lista.
+     *
+     * @param despesas      Lista completa de despesas.
+     * @param mesAnoFiltro  Competência desejada no formato "MM/AAAA" ou "TODOS".
+     * @return Lista filtrada correspondente ao período informado.
+     */
+    public List<Despesa> filtrarPorMesAno(List<Despesa> despesas, String mesAnoFiltro) {
+        List<Despesa> resultado = new ArrayList<>();
+        if (despesas == null) {
+            return resultado;
+        }
+        if (mesAnoFiltro == null || mesAnoFiltro.trim().isEmpty() || mesAnoFiltro.equalsIgnoreCase("TODOS")) {
+            resultado.addAll(despesas);
+            return resultado;
+        }
+
+        String sufixo = "/" + mesAnoFiltro.trim();
+        for (Despesa d : despesas) {
+            if (d.getData() != null && d.getData().endsWith(sufixo)) {
+                resultado.add(d);
+            }
+        }
+        return resultado;
     }
 }
